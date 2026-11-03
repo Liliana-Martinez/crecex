@@ -124,11 +124,8 @@ export class PaymentsComponent {
         this.showErrorModal = true;
       }
     });
-  }
-  
-  
-
-guardarPagos() {
+  } 
+  guardarPagos() {
   if (!this.zonaSeleccionada || !this.dataPayment || this.dataPayment.length === 0) {
     this.errorMessage = 'Debes seleccionar una zona antes de guardar.';
     this.showErrorModal = true;
@@ -166,13 +163,9 @@ guardarPagos() {
       this.showErrorModal = true;
     }
   });
-}
-
-
-
-
-
-  imprimirPDF() {
+  }
+  
+imprimirPDF() {
   if (
     !this.zonaSeleccionada ||
     !this.dataPayment ||
@@ -184,24 +177,32 @@ guardarPagos() {
     this.showErrorModal = true;
     return;
   }
-  const doc = new jsPDF('landscape','mm','legal');
-  const pageWidth =doc.internal.pageSize.getWidth();
+
+  const doc = new jsPDF('landscape', 'mm', 'legal');
+  const pageWidth = doc.internal.pageSize.getWidth();
   const margenX = 10;
-  const zona =this.codigoZona || 'N/A';
-  const promotor =this.promotor || 'N/A';
-  const semana =this.fechaSiguienteSemana || 'N/A';
-  doc.setFont('helvetica','normal');
+
+  const zona = this.codigoZona || 'N/A';
+  const promotor = this.promotor || 'N/A';
+  const semana = this.fechaSiguienteSemana || 'N/A';
+
+  doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
+
+  // Calcular ancho del nombre más largo
   let maxNombreWidth = 0;
-  this.dataPayment.forEach(
-    (item: any) => {
-      const width =doc.getTextWidth(item.name || '');
-      if (width > maxNombreWidth) {
-        maxNombreWidth = width;
-      }
+
+  this.dataPayment.forEach((item: any) => {
+    const width = doc.getTextWidth(item.name || '');
+
+    if (width > maxNombreWidth) {
+      maxNombreWidth = width;
     }
-  );
-  const anchoNombreLimitado =Math.min(maxNombreWidth + 8,90);
+  });
+
+  const anchoNombreLimitado = Math.min(maxNombreWidth + 8, 90);
+
+  // Columnas
   const columnasBase = [
     { nombre: 'NUM', ancho: 7 },
     { nombre: 'CLS', ancho: 9 },
@@ -220,144 +221,63 @@ guardarPagos() {
     { nombre: 'AD2', ancho: 15 },
     { nombre: 'MULTAS', ancho: 15 }
   ];
-  const anchoBaseTotal =columnasBase.reduce((acc, c) =>acc + c.ancho,0);
-  const anchoDisponible =pageWidth -margenX * 2;
-  const escala =anchoDisponible /anchoBaseTotal;
-  const columnas =
-    columnasBase.map(col => ({
-      nombre: col.nombre,
-      ancho:
-        col.ancho * escala
-    }));
 
-  const totalSem =this.dataPayment.reduce(
-      (
-        total: number,
-        item: any
-      ) => {
-        return (
-          total +
-          (Number(item.weeklyAmount) || 0)
-        );
-      },
-      0
-    );
-  const logo = new Image();
-  logo.src = '/logo2.jpeg';
-  logo.onload = () => {
-    doc.addImage(logo,'JPEG',margenX,8,28,28);
-    doc.setFontSize(22);
-    doc.text(
-      'LISTA DE CLIENTES ACTIVOS',
-      pageWidth / 2,
-      18,
-      {
-        align: 'center'
+  const anchoBaseTotal = columnasBase.reduce(
+    (acc, c) => acc + c.ancho,
+    0
+  );
+
+  const anchoDisponible = pageWidth - margenX * 2;
+  const escala = anchoDisponible / anchoBaseTotal;
+
+  const columnas = columnasBase.map(col => ({
+    nombre: col.nombre,
+    ancho: col.ancho * escala
+  }));
+
+  // Total semanal
+  const totalSem = this.dataPayment.reduce(
+    (total: number, item: any) => {
+      return total + (Number(item.weeklyAmount) || 0);
+    },
+    0
+  );
+
+  // Generación del documento
+  const generarPDF = (incluirLogo: boolean): void => {
+    try {
+
+      // Encabezado
+      if (incluirLogo) {
+        doc.addImage(logo, 'JPEG', margenX, 8, 28, 28);
       }
-    );
-    doc.setFontSize(12);
-    doc.text(
-      `Zona: ${zona} | Promotor: ${promotor} | Semana: ${semana}`,
-      pageWidth / 2,
-      40,
-      {
-        align: 'center'
-      }
-    );
-    autoTable(doc, {
-      startY: 45,
-      head: [columnas.map(col => col.nombre)],
 
-      body: [
-        ...this.dataPayment.map(
-          (item: any) => [
-            item.clients ?? '',
-            item.classification ?? '',
-            item.name ?? '',
-            item.puntos ?? '',
-            item.loans ?? '',
-            item.compliance ?? '',
-            item.deliveryDate ?? '',
-            item.dueDate ?? '',
-            item.week ?? '',
-            item.monto ?? '',
-            item.weeklyAmount ?? '',
-            item.latePayment ?? '',
-            item.earlyPayment ?? '',
-            item.payment ?? '',
-            '',
-            ''
-          ]
-        ),
-        // fILA DDEL TOTAL
-        ['','','','','','','','','','TOTAL:',totalSem,'','','','','']
-      ],
+      doc.setFontSize(22);
 
-      columnStyles:
-        columnas.reduce(
-          (acc: any,col,index) => {
-            acc[index] = {cellWidth:col.ancho};
-            return acc;
-          },
-          {}
-        ),
-      styles: {fontSize: 7,cellPadding: 2},
-      headStyles: {fontSize: 7},
-      didParseCell: ( data: any) => {
-        // Solamente cuerpo
-        if (data.section !== 'body') {
-          return;
-        }
+      doc.text(
+        'LISTA DE CLIENTES ACTIVOS',
+        pageWidth / 2,
+        18,
+        { align: 'center' }
+      );
 
-        const ultimaFila =
-          this.dataPayment.length;
-        if (data.row.index ===ultimaFila) {
-          data.cell.styles.fontStyle =
-            'bold';
-          return;
-        }
+      doc.setFontSize(12);
 
-        //rOJO EN LOS ATRASOS
-        if (data.column.index === 11) {
-          const valor =
-            Number(data.cell.raw) || 0;
-          if (valor > 0) {
-            data.cell.styles.textColor =[255, 0, 0];
-            data.cell.styles.fontStyle ='bold';
-          }
-        }
+      doc.text(
+        `Zona: ${zona} | Promotor: ${promotor} | Semana: ${semana}`,
+        pageWidth / 2,
+        incluirLogo ? 40 : 30,
+        { align: 'center' }
+      );
 
-        // vERDE EN LOS AD
-        if (data.column.index === 12) {
-          const valor =Number(data.cell.raw) || 0;
-          if (valor > 0) {
-            data.cell.styles.textColor =[0, 128, 0];
-            data.cell.styles.fontStyle ='bold';
-          }
-        }
-      }
-    });
-    doc.save(`REPORTE_${promotor}_${zona}_${semana}.pdf`);
-  };
-  logo.onerror = () => {
-    console.error('No se pudo cargar /logo2.jpeg');
-    doc.setFontSize(22);
-    doc.text('LISTA DE CLIENTES ACTIVOS',pageWidth / 2,18,{align: 'center'});
-    doc.setFontSize(12);
-    doc.text(
-      `Zona: ${zona} | Promotor: ${promotor} | Semana: ${semana}`,
-      pageWidth / 2,
-      30,
-      {
-        align: 'center'
-      }
-    );
-    autoTable(doc, {
-      startY: 35,
-      head: [columnas.map(col => col.nombre)],
-      body: [
-        ...this.dataPayment.map(
-          (item: any) => [
+      // Tabla
+      autoTable(doc, {
+        startY: incluirLogo ? 45 : 35,
+
+        head: [columnas.map(col => col.nombre)],
+
+        body: [
+          ...this.dataPayment.map((item: any) => [
             item.clients ?? '',
             item.classification ?? '',
             item.name ?? '',
@@ -374,57 +294,98 @@ guardarPagos() {
             item.payment ?? '',
             item.adeudo ?? '',
             item.lateFees ?? ''
-          ]
-        ),
-        ['','','TOTAL','','','','','',totalSem,'','', '','','','','']
-      ],
+          ]),
 
-      columnStyles:
-        columnas.reduce(
-          (acc: any,col,index) => {
-            acc[index] = {cellWidth:col.ancho};
+          // Fila del total
+          [
+            '', '', '', '', '', '', '', '', '',
+            'TOTAL:',
+            totalSem,
+            '', '', '', '', ''
+          ]
+        ],
+
+        columnStyles: columnas.reduce(
+          (acc: any, col, index) => {
+            acc[index] = { cellWidth: col.ancho };
             return acc;
           },
           {}
         ),
-      styles: {fontSize: 7,cellPadding: 2},
-      headStyles: {fontSize: 7},
-      didParseCell: (
-        data: any
-      ) => {
-        if (data.section !== 'body') {
-          return;
-        }
-        const ultimaFila =
-          this.dataPayment.length;
 
-        if (data.row.index ===ultimaFila) {
-          data.cell.styles.fontStyle =
-            'bold';
-          return;
-        }
-        if (data.column.index === 11) {
-          const valor =Number(data.cell.raw) || 0;
-          if (
-            valor > 0
-          ) {
-            data.cell.styles.textColor =[255, 0, 0];
-            data.cell.styles.fontStyle ='bold';
+        styles: {
+          fontSize: 7,
+          cellPadding: 2
+        },
+
+        headStyles: {
+          fontSize: 7
+        },
+
+        didParseCell: (data: any) => {
+
+          if (data.section !== 'body') {
+            return;
+          }
+
+          // Última fila: total
+          const ultimaFila = this.dataPayment.length;
+
+          if (data.row.index === ultimaFila) {
+            data.cell.styles.fontStyle = 'bold';
+            return;
+          }
+
+          // Rojo en atrasos
+          if (data.column.index === 11) {
+            const valor = Number(data.cell.raw) || 0;
+
+            if (valor > 0) {
+              data.cell.styles.textColor = [255, 0, 0];
+              data.cell.styles.fontStyle = 'bold';
+            }
+          }
+
+          // Verde en adelantos
+          if (data.column.index === 12) {
+            const valor = Number(data.cell.raw) || 0;
+
+            if (valor > 0) {
+              data.cell.styles.textColor = [0, 128, 0];
+              data.cell.styles.fontStyle = 'bold';
+            }
           }
         }
-        if (data.column.index === 12) {
-          const valor =
-            Number(data.cell.raw) || 0;
-          if (valor > 0) {
-            data.cell.styles.textColor =[0, 128, 0];
-            data.cell.styles.fontStyle ='bold';
-          }
-        }
-      }
-    });
-    doc.save(`REPORTE_${promotor}_${zona}_${semana}.pdf`);
+      });
+
+      // Guardar PDF
+      doc.save(`REPORTE_${promotor}_${zona}_${semana}.pdf`);
+
+      console.log('PDF generado correctamente');
+
+    } catch (error) {
+      console.error('Error al generar el PDF:', error);
+
+      this.errorMessage = 'Ocurrió un error al generar el PDF.';
+      this.showErrorModal = true;
+    }
   };
-  }
+
+  // Carga del logotipo
+  const logo = new Image();
+
+  logo.onload = () => {
+    generarPDF(true);
+  };
+
+  logo.onerror = () => {
+    console.warn('No se pudo cargar el logo. Se generará sin él.');
+    generarPDF(false);
+  };
+
+  logo.src = '/logo2.jpeg';
+}
+
 }
 
 
