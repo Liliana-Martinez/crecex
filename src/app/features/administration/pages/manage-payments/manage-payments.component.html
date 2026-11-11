@@ -4,71 +4,59 @@
 </app-search-bar>
 
 <div class="container-table">
-
+  <div class="client-name" *ngIf="nombreCliente">
+    {{ nombreCliente }}
+  </div>
   <table
     mat-table
     [dataSource]="dataManagePayments"
     class="mat-elevation-z8">
 
-    <!-- Semana -->
+    //Semana
     <ng-container matColumnDef="numeroSemana">
-
       <th mat-header-cell *matHeaderCellDef>
         Semana
       </th>
-
       <td mat-cell *matCellDef="let element">
         {{ element.numeroSemana }}
       </td>
-
     </ng-container>
 
-    <!-- Cantidad -->
+    //Cantidad
     <ng-container matColumnDef="cantidad">
-
       <th mat-header-cell *matHeaderCellDef>
         Cantidad
       </th>
-
       <td mat-cell *matCellDef="let element">
         {{ element.cantidad | currency:'':'':'1.2-2' }}
       </td>
-
     </ng-container>
 
-    <!-- Cantidad Pagada -->
+    //FechaPagada
     <ng-container matColumnDef="cantidadPagada">
-
       <th mat-header-cell *matHeaderCellDef>
         Cantidad Pagada
       </th>
-
       <td mat-cell *matCellDef="let element">
         {{ element.cantidadPagada | currency:'':'':'1.2-2' }}
       </td>
-
     </ng-container>
 
-    <!-- Fecha Esperada -->
+    //FechaEsperada
     <ng-container matColumnDef="fechaEsperada">
-
       <th mat-header-cell *matHeaderCellDef>
         Fecha Esperada
       </th>
-
       <td mat-cell *matCellDef="let element">
         {{ element.fechaEsperada | date:'dd/MM/yyyy' }}
       </td>
-
     </ng-container>
 
-    <!-- Fecha Pagada -->
+    //FechaPagada
     <ng-container matColumnDef="fechaPagada">
-
       <th mat-header-cell *matHeaderCellDef>
         Fecha Pagada
       </th>
-
       <td mat-cell *matCellDef="let element">
         {{
           element.fechaPagada &&
@@ -78,18 +66,12 @@
             : ''
         }}
       </td>
-
     </ng-container>
-
-    <!-- Acciones -->
     <ng-container matColumnDef="acciones">
-
       <th mat-header-cell *matHeaderCellDef>
         Acciones
       </th>
-
       <td mat-cell *matCellDef="let element">
-
         <button
           type="button"
           class="action-btn delete"
@@ -97,47 +79,50 @@
           matTooltip="Eliminar pago">
 
           <i class="fa-solid fa-trash"></i>
-
         </button>
-
       </td>
-
     </ng-container>
-
     <tr
       mat-header-row
       *matHeaderRowDef="displayedColumns">
     </tr>
-
     <tr
       mat-row
       *matRowDef="let row; columns: displayedColumns;">
     </tr>
-
   </table>
-  
 
 <div class="container-button">
-
     <button
         type="button"
         class="process-button"
         (click)="ejecutarProceso('atrasos')">
         Cierre Listas
     </button>
-
     <button
         type="button"
         class="process-button"
         (click)="ejecutarProceso('adelantos')">
         Adelantos
     </button>
-
     <button
         type="button"
         class="process-button"
         (click)="ejecutarProceso('falla')">
         Lunes
     </button>
-
+</div>
+<div *ngIf="showSuccessModal" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-icon success">
+      <i class="fa-solid fa-circle-check"></i>
+    </div>
+    <h3>¡Correcto!</h3>
+    <p>{{ successMessage }}</p>
+    <button
+      class="modal-button success"
+      (click)="closeSuccessModal()">
+      Aceptar
+    </button>
+  </div>
 </div>

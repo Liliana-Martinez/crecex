@@ -165,7 +165,7 @@ export class PaymentsComponent {
   });
   }
   
-imprimirPDF() {
+  imprimirPDF() {
   if (
     !this.zonaSeleccionada ||
     !this.dataPayment ||
@@ -205,7 +205,7 @@ imprimirPDF() {
   // Columnas
   const columnasBase = [
     { nombre: 'NUM', ancho: 7 },
-    { nombre: 'CLS', ancho: 9 },
+    { nombre: 'CLA', ancho: 9 },
     { nombre: 'NOMBRE', ancho: anchoNombreLimitado },
     { nombre: 'PUNTOS', ancho: 12 },
     { nombre: 'N° CRED', ancho: 14 },
@@ -217,8 +217,8 @@ imprimirPDF() {
     { nombre: 'ABONO', ancho: 14 },
     { nombre: 'ATR', ancho: 13 },
     { nombre: 'AD', ancho: 13 },
-    { nombre: 'RECUPERADO', ancho: 20 },
-    { nombre: 'AD2', ancho: 15 },
+    { nombre: 'PAGO', ancho: 20 },
+    { nombre: 'AD', ancho: 15 },
     { nombre: 'MULTAS', ancho: 15 }
   ];
 
@@ -292,7 +292,7 @@ imprimirPDF() {
             item.latePayment ?? '',
             item.earlyPayment ?? '',
             item.payment ?? '',
-            item.adeudo ?? '',
+            item.lateFees ?? '',
             item.lateFees ?? ''
           ]),
 
@@ -384,7 +384,7 @@ imprimirPDF() {
   };
 
   logo.src = '/logo2.jpeg';
-}
+  }
 
 }
 

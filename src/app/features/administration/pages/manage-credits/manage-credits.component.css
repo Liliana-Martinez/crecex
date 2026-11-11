@@ -121,4 +121,62 @@ tr:hover td {
 .table-input:focus {
     outline: none;
 }
-  
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 400px;
+  text-align: center;
+}
+
+.modal-icon {
+  font-size: 50px;
+  margin-bottom: 15px;
+}
+
+.modal-icon.success {
+  color: #28a745;
+}
+
+.modal-icon.error {
+  color: #d32f2f;
+}
+
+.modal-button {
+  border: none;
+  padding: 10px 25px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: white;
+  margin-top: 15px;
+}
+
+.modal-button.success {
+  background-color: #28a745;
+}
+
+.modal-button.success:hover {
+  background-color: #218838;
+}
+
+.modal-button.error {
+  background-color: #d32f2f;
+}
+
+.modal-button.error:hover {
+  background-color: #b71c1c;
+}
