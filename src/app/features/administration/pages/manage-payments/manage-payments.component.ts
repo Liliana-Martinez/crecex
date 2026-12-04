@@ -48,35 +48,55 @@ export class ManagePaymentsComponent {
   ) {}
 
   cargarPagos(response: any): void {
-    console.log('Respuesta:', response);
-    this.dataManagePayments.data = response?.pagos || [];
-    this.nombreCliente = response?.cliente?.nombre || '';
-    this.dataManagePayments.data = response?.pagos || [];
-  }
+  console.log('Respuesta:', response);
 
-  eliminarPago(pago: any): void {
+  this.dataManagePayments.data = response?.pagos || [];
 
-  console.log('Pago seleccionado:', pago);
-  console.log('ID del pago:', pago.idPago);
+  this.nombreCliente = response?.cliente?.nombre || '';
+}
 
-  if (!pago.idPago) {
-    console.error('El pago no tiene un idPago válido.');
-    return;
-  }
-
-  this.administrationService.deletePayment(pago.idPago).subscribe({
-
+  actualizarPago(pago: any): void {
+  this.administrationService.updatePayment(pago.idPago, {}).subscribe({
     next: (response) => {
-      console.log('Respuesta del servidor:', response);
+
+      // Actualizar la fila en la tabla
+      this.dataManagePayments.data =
+        this.dataManagePayments.data.map((item) => {
+
+          if (item.idPago !== pago.idPago) {
+            return item;
+          }
+
+          return {
+            ...item,
+            cantidadPagada: response.cantidadPagada,
+            extras: response.extras,
+            adeudo: response.adeudo,
+            recargos: response.recargos,
+            estado: response.estado,
+            tipoPago: response.tipoPago,
+            fechaPagada: response.fechaPagada
+          };
+        });
+
+      // Mostrar mensaje de éxito
+      this.successMessage =
+        response.message || 'El pago se restableció correctamente.';
+
+      this.showSuccessModal = true;
+
     },
 
     error: (error) => {
-      console.error('Error al conectar con el servidor:', error);
-    }
+      console.error('Error al actualizar el pago:', error);
 
+      this.errorMessage =
+        error.error?.message || 'No se pudo restablecer el pago.';
+
+      this.showErrorModal = true;
+    }
   });
 }
-
   // Ejecutar procesos de pagos
   ejecutarProceso(proceso: string): void {
 

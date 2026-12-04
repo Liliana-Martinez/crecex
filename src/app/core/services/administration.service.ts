@@ -17,8 +17,8 @@ export class AdministrationService {
   cancelCredit(idCredito: number): Observable<any> {
     return this.http.put(API_ROUTES.ADMINISTRATION.CANCEL_CREDIT,{ idCredito });
   }
-  deletePayment(idPago: number): Observable<any> {
-    return this.http.delete(`${API_ROUTES.ADMINISTRATION.DELETE_PAYMENT}/${idPago}`);
+  updatePayment(idPago: number, datos: any): Observable<any> {
+  return this.http.put(`${API_ROUTES.ADMINISTRATION.UPDATE_PAYMENT}/${idPago}`,datos);
   }
   ejecutarAtrasos(): Observable<any> {
     return this.http.post(API_ROUTES.ADMINISTRATION.PROCESS.ATRASOS,{});
